@@ -1,0 +1,136 @@
+@if (loading()) {
+  <div class="loading-container">
+    <mat-spinner diameter="48" />
+  </div>
+} @else {
+  @if (asset(); as a) {
+    <div class="asset-detail-shell">
+      <div class="asset-detail">
+        <div class="header-row">
+          <a mat-button routerLink="/dashboard">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Vault
+          </a>
+          <div class="action-buttons">
+            @if (canTransfer()) {
+              <button mat-raised-button (click)="onTransfer()">
+                <mat-icon>swap_horiz</mat-icon> Transfer
+              </button>
+            }
+            @if (canRequestDisposal()) {
+              <button mat-raised-button color="warn" (click)="onRequestDisposal()">
+                <mat-icon>delete_forever</mat-icon> Request Disposal
+              </button>
+            }
+          </div>
+        </div>
+
+        <mat-card class="info-card">
+          <mat-card-content class="summary-content">
+            <div class="summary-intro">
+              <div class="headline-row">
+                <div class="title-stack">
+                  <div class="title-line">
+                    <h1 class="asset-title">{{ a.name }}</h1>
+                    @if (estimatedValueLabel(); as estimatedValue) {
+                      <div class="summary-pill summary-value-pill" [attr.aria-label]="'Estimated value ' + estimatedValue">
+                        <span class="summary-pill-value">{{ estimatedValue }}</span>
+                      </div>
+                    }
+                  </div>
+                  @if (a.description) {
+                    <p class="description">{{ a.description }}</p>
+                  }
+                </div>
+                <div class="headline-meta">
+                  <app-status-badge [status]="a.status" size="large" />
+                </div>
+              </div>
+            </div>
+
+            <div class="metric-grid">
+              @for (metric of summaryMetrics(); track metric.label) {
+                <button
+                  type="button"
+                  class="metric-card"
+                  [attr.aria-label]="'Copy ' + metric.label + ' to clipboard'"
+                  (click)="copyMetric(metric.value)"
+                >
+                  <span class="metric-label">{{ metric.label }}</span>
+                  @if (metric.accent) {
+                    <code
+                      class="metric-value metric-copy-value metric-code"
+                      [matTooltip]="metric.value"
+                      appTooltipIfTruncated
+                    >
+                      {{ metric.value }}
+                    </code>
+                  } @else {
+                    <span
+                      class="metric-value metric-copy-value"
+                      [matTooltip]="metric.value"
+                      appTooltipIfTruncated
+                    >
+                      {{ metric.value }}
+                    </span>
+                  }
+                </button>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="audit-card">
+          <mat-card-header class="audit-header">
+            <mat-card-title>Recent Audit Trail</mat-card-title>
+          </mat-card-header>
+          <mat-card-content class="audit-content">
+            @if (a.recentAuditEntries.length === 0) {
+              <p class="empty-state">No audit entries</p>
+            } @else {
+              <div class="table-scroll-container">
+                <table mat-table [dataSource]="a.recentAuditEntries">
+                  <ng-container matColumnDef="createdAt">
+                    <th mat-header-cell *matHeaderCellDef>Time</th>
+                    <td mat-cell *matCellDef="let row" class="time-cell">{{ row.createdAt | relativeTime }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="userName">
+                    <th mat-header-cell *matHeaderCellDef>User</th>
+                    <td mat-cell *matCellDef="let row" class="user-cell">
+                      <span class="truncate-text" [matTooltip]="row.userName" appTooltipIfTruncated>{{ row.userName }}</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef>Action</th>
+                    <td mat-cell *matCellDef="let row" class="action-cell">
+                      <span class="truncate-text" [matTooltip]="row.action" appTooltipIfTruncated>{{ row.action }}</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="details">
+                    <th mat-header-cell *matHeaderCellDef>Details</th>
+                    <td mat-cell *matCellDef="let row" class="details-cell">
+                      <span class="details-text">{{ row.details }}</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="hash">
+                    <th mat-header-cell *matHeaderCellDef>Hash</th>
+                    <td mat-cell *matCellDef="let row" class="hash-cell">
+                      <code class="hash-code" [matTooltip]="row.hash">{{ truncateHash(row.hash) }}</code>
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="auditColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: auditColumns"></tr>
+                </table>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  }
+}

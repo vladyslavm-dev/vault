@@ -1,0 +1,52 @@
+<mat-sidenav-container class="dashboard-container">
+  <mat-sidenav
+    [opened]="sidenavOpen()"
+    mode="side"
+    class="dashboard-sidenav"
+  >
+    <div class="sidenav-header">
+      <mat-icon class="vault-icon">account_balance</mat-icon>
+      <span class="brand-name">Vault</span>
+    </div>
+
+    <mat-nav-list>
+      @for (item of menuItems(); track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="dashboard-toolbar">
+      <button mat-icon-button (click)="toggleSidenav()" matTooltip="Toggle sidebar">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="toolbar-spacer"></span>
+
+      <app-user-session-badge />
+
+      <app-notification-bell />
+
+      <button mat-icon-button [class]="themeMode() === 'dark' ? 'toolbar-theme-sun' : 'toolbar-theme-moon'" (click)="toggleTheme()" matTooltip="Toggle theme">
+        <mat-icon>{{ themeMode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <button mat-icon-button class="toolbar-logout-btn" (click)="logout()" matTooltip="Logout">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="dashboard-content" [@routeAnimation]="getRouteAnimationData()">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

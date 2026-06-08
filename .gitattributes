@@ -1,0 +1,9 @@
+# Fix GitHub language stats -- Angular .html templates inflate HTML percentage
+*.component.html linguist-language=TypeScript
+*.scss linguist-detectable=false
+*.java linguist-language=Java
+*.ts linguist-language=TypeScript
+
+frontend/playwright-report/** linguist-generated
+frontend/test-results/** linguist-generated
+backend/bin/** linguist-generated

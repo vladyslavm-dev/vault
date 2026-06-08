@@ -1,0 +1,56 @@
+<div class="landing-container">
+  <mat-card class="landing-card">
+    <div class="card-header">
+      <mat-icon class="vault-icon">account_balance</mat-icon>
+      <h1 class="card-title">Vault</h1>
+      <p class="card-description">
+        High-security digital asset custody with tamper-evident audit trails,
+        four-eyes approval workflows, and chain-of-custody tracking.
+        Built with Java 25, Spring Boot 4, Angular 19, PostgreSQL, and WebSocket.
+      </p>
+    </div>
+
+    <mat-card-content>
+      <p class="demo-section-title">Instant Demo Access</p>
+
+      <div class="demo-buttons">
+        @for (item of demoRoles; track item.key) {
+          <button
+            mat-raised-button
+            class="demo-btn"
+            [disabled]="loadingRole() !== null"
+            (click)="loginAsDemo(item)"
+          >
+            <mat-spinner diameter="20" [style.display]="loadingRole() === item.key ? 'inline-block' : 'none'" />
+            <mat-icon [style.display]="loadingRole() === item.key ? 'none' : 'inline-block'">{{ item.icon }}</mat-icon>
+            {{ item.label }}
+          </button>
+        }
+      </div>
+
+      @if (hasExistingSession()) {
+        <button
+          mat-stroked-button
+          class="fresh-session-btn"
+          (click)="startFreshSession()"
+        >
+          <mat-icon>restart_alt</mat-icon>
+          Start Fresh Session
+        </button>
+      }
+
+      <mat-divider />
+
+      <div class="login-link">
+        <a mat-button routerLink="/login">Sign in with credentials</a>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="landing-footer">
+      <div class="footer-links">
+        <a mat-button routerLink="/data-protection">Data Protection</a>
+        <a mat-button routerLink="/impressum">Impressum</a>
+      </div>
+    </mat-card-actions>
+  </mat-card>
+</div>

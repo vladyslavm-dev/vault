@@ -1,0 +1,21 @@
+package dev.vladyslavm.vault.model.enums;
+
+public enum AuditAction {
+    CREATED,
+    UPDATED,
+    TRANSFERRED,
+    DISPOSED,
+    ACTIVATED,
+    APPROVED,
+    REJECTED,
+    STATUS_CHANGED,
+    USER_CREATED,
+    TRANSFER_INITIATED,
+    TRANSFER_ACCEPTED,
+    TRANSFER_REJECTED,
+    ISSUE_REPORTED,
+    DISPOSAL_REQUESTED,
+    USER_DISABLED,
+    USER_ENABLED,
+    PASSWORD_RESET
+}

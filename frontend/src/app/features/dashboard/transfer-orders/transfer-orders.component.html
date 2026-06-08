@@ -1,0 +1,117 @@
+<div class="transfer-orders">
+  <div class="filters-row">
+    <button mat-stroked-button (click)="openExportDialog()" [disabled]="dataSource.data.length === 0">
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select
+        [value]="selectedStatus()"
+        (selectionChange)="onStatusFilter($event.value)"
+      >
+        @for (s of statusOptions; track s) {
+          <mat-option [value]="s">{{ s }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <app-table-skeleton [columnWidths]="[22, 12, 18, 12, 15, 15]" [rowCount]="5" />
+  }
+
+  @if (!loading()) {
+    @if (dataSource.data.length === 0) {
+      <div class="empty-state">
+        <mat-icon>swap_horiz</mat-icon>
+        <p>No transfer orders</p>
+      </div>
+    } @else {
+      <div class="table-scroll-container">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          [class.notification-focus-active]="!!activeGlowId()"
+          matSort
+          matSortDisableClear
+          (matSortChange)="onSortChange($event)"
+        >
+        <ng-container matColumnDef="assetName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Asset</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <span class="truncate-text" [matTooltip]="row.assetName" appTooltipIfTruncated>{{ row.assetName }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="direction">
+          <th mat-header-cell *matHeaderCellDef>Direction</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip-set>
+              <mat-chip [class.incoming]="isIncoming(row)" [class.outgoing]="!isIncoming(row)">
+                <mat-icon>{{ isIncoming(row) ? 'call_received' : 'call_made' }}</mat-icon>
+                {{ isIncoming(row) ? 'Incoming' : 'Outgoing' }}
+              </mat-chip>
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="counterparty">
+          <th mat-header-cell *matHeaderCellDef>Counterparty</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <span class="truncate-text" [matTooltip]="counterpartyName(row)" appTooltipIfTruncated>
+              {{ counterpartyName(row) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let row" class="status-cell">
+            <span class="status-chip" [class]="'status-' + row.status.toLowerCase()">
+              {{ row.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | relativeTime }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.status === 'PENDING' && isIncoming(row)) {
+              <button mat-icon-button matTooltip="Accept transfer" (click)="accept(row)">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Reject transfer" (click)="reject(row)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+            @if (row.notes) {
+              <mat-icon [matTooltip]="row.notes" class="notes-icon">sticky_note_2</mat-icon>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          [appFocusAnchor]="row.id"
+          [class.row-focus-glow]="row.id === activeGlowId()"
+        ></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalItems()"
+        [pageSize]="25"
+        [pageSizeOptions]="[10, 25, 50]"
+        showFirstLastButtons
+      />
+    }
+  }
+</div>

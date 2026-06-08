@@ -1,0 +1,156 @@
+<div class="audit-trail">
+  <div
+    class="verify-demo-cursor"
+    [class.visible]="guidedCursorVisible()"
+    [style.left.px]="guidedCursorX()"
+    [style.top.px]="guidedCursorY()"
+    aria-hidden="true"
+  ></div>
+
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline">
+      <mat-label>Search audit entries</mat-label>
+      <input
+        matInput
+        [value]="assetFilter()"
+        (input)="onAssetFilterChange($any($event.target).value)"
+        placeholder="Filter by details..."
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <button
+      #verifyIntegrityButton
+      mat-raised-button
+      class="verify-integrity-button"
+      color="primary"
+      (click)="verifyIntegrity()"
+      [disabled]="verifying()"
+    >
+      @if (verifying()) {
+        <mat-spinner diameter="18" />
+      } @else {
+        <mat-icon>verified_user</mat-icon>
+      }
+      Verify Integrity
+    </button>
+
+    <button mat-stroked-button (click)="toggleChainViewer()">
+      <mat-icon>{{ showChainViewer() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      {{ showChainViewer() ? 'Hide' : 'Show' }} Chain Viewer
+    </button>
+
+    <button mat-stroked-button (click)="openExportDialog()" [disabled]="dataSource.data.length === 0">
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+  </div>
+
+  @if (!integrityResult()) {
+    <div class="info-card">
+      <mat-icon>info_outline</mat-icon>
+      <span>
+        This workspace contains a simulated insider threat: a legitimate audit entry was written first, then someone with direct database access overwrote its stored hash. The application cannot prevent DB-level tampering, but the hash chain detects the corrupted entry. To find it, click <a
+          #verifyCtaLink
+          class="verify-cta-link"
+          role="button"
+          tabindex="0"
+          (click)="onVerifyIntegrityCtaClick($event)"
+          (keydown.enter)="onVerifyIntegrityCtaClick($event)"
+          (keydown.space)="$event.preventDefault(); onVerifyIntegrityCtaClick($event)"
+        >Verify Integrity</a>.
+      </span>
+    </div>
+  }
+
+  @if (integrityResult(); as result) {
+    <mat-chip-set class="integrity-result">
+      <mat-chip
+        [class.valid]="result.valid"
+        [class.invalid]="!result.valid"
+        (click)="scrollToBrokenEntry()"
+        [style.cursor]="result.valid ? 'default' : 'pointer'"
+      >
+        <mat-icon>{{ result.valid ? 'check_circle' : 'error' }}</mat-icon>
+        {{ result.valid ? 'Chain Valid' : 'Chain Broken — ' + result.brokenLinks + ' corrupted' }}
+        ({{ result.totalEntries }} entries)
+      </mat-chip>
+    </mat-chip-set>
+  }
+
+  @if (showChainViewer()) {
+    <app-hash-chain-viewer
+      [entries]="dataSource.data"
+      [brokenIds]="brokenEntryIds()"
+      [verified]="integrityResult() !== null"
+      [focusedEntryId]="focusedEntryId()"
+      (entryClicked)="scrollToEntry($event)"
+    />
+  }
+
+  @if (loading()) {
+    <app-table-skeleton [columnWidths]="[18, 15, 15, 30, 15]" [rowCount]="8" />
+  }
+
+  <div [hidden]="loading()">
+    @if (dataSource.data.length === 0 && !loading()) {
+      <div class="empty-state">
+        <mat-icon>history</mat-icon>
+        <p>No audit entries yet</p>
+      </div>
+    }
+
+    <div class="table-scroll-container">
+      <table mat-table [dataSource]="dataSource" matSort matSortDisableClear (matSortChange)="onSortChange($event)">
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Timestamp</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | relativeTime }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="userName">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <span class="truncate-text" [matTooltip]="row.userName" appTooltipIfTruncated>{{ row.userName }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Action</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <span class="truncate-text" [matTooltip]="row.action" appTooltipIfTruncated>{{ row.action }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="details">
+          <th mat-header-cell *matHeaderCellDef>Details</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <span class="truncate-text" [matTooltip]="row.details" appTooltipIfTruncated>{{ row.details }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="hash">
+          <th mat-header-cell *matHeaderCellDef>Hash</th>
+          <td mat-cell *matCellDef="let row">
+            <code [matTooltip]="row.hash">{{ truncateHash(row.hash) }}</code>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          [class.broken-row]="brokenEntryIds().has(row.id)"
+          [attr.data-entry-id]="row.id"
+        ></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="totalItems()"
+      [pageSize]="25"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    />
+  </div>
+</div>

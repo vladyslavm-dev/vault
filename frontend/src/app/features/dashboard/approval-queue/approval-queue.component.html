@@ -1,0 +1,181 @@
+<div class="approval-queue">
+  <div class="filters-row">
+    <button mat-stroked-button (click)="openExportDialog()" [disabled]="dataSource.data.length === 0">
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+
+    @if (isVaultManager()) {
+      <mat-form-field appearance="outline">
+        <mat-label>View</mat-label>
+        <mat-select [value]="selectedView()" (selectionChange)="onViewFilter($event.value)">
+          @for (view of vmViewOptions; track view.value) {
+            <mat-option [value]="view.value">{{ view.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (!isVaultManager()) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ filterLabel() }}</mat-label>
+        <mat-select [value]="selectedFilter()" (selectionChange)="onStatusFilter($event.value)">
+          @for (opt of filterOptions(); track opt.value) {
+            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-table-skeleton [columnWidths]="[25, 12, 18, 15, 12, 12]" [rowCount]="5" />
+  }
+
+  @if (!loading()) {
+    @if (dataSource.data.length === 0) {
+      <div class="empty-state">
+        <mat-icon>pending_actions</mat-icon>
+        <p>{{ emptyStateText() }}</p>
+      </div>
+    } @else {
+      <div class="table-scroll-container">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          [class.notification-focus-active]="!!activeGlowId()"
+        >
+        <ng-container matColumnDef="assetName">
+          <th mat-header-cell *matHeaderCellDef>Asset</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            <a class="truncate-text" [routerLink]="['/asset', row.assetId]" [matTooltip]="row.assetName" appTooltipIfTruncated>
+              {{ row.assetName }}
+            </a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row">{{ isApprovalRow(row) ? row.type : '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="initiatorName">
+          <th mat-header-cell *matHeaderCellDef>Initiator</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            @if (isApprovalRow(row)) {
+              <span class="truncate-text" [matTooltip]="row.initiatorName" appTooltipIfTruncated>{{ row.initiatorName }}</span>
+            } @else {
+              -
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="reportedBy">
+          <th mat-header-cell *matHeaderCellDef>Reported By</th>
+          <td mat-cell *matCellDef="let row" class="truncate-cell">
+            @if (isIssueRow(row)) {
+              <span class="truncate-text" [matTooltip]="row.reportedByName" appTooltipIfTruncated>{{ row.reportedByName }}</span>
+            } @else {
+              -
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>Reason</th>
+          <td mat-cell *matCellDef="let row">
+            @if (isIssueRow(row)) {
+              <span class="reason-text" [matTooltip]="issueReasonTooltip(row)" appTooltipIfTruncated>{{ row.reason }}</span>
+            } @else {
+              -
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell *matCellDef="let row">{{ isApprovalRow(row) ? (row.createdAt | relativeTime) : '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="reportedAt">
+          <th mat-header-cell *matHeaderCellDef>Reported</th>
+          <td mat-cell *matCellDef="let row">{{ isIssueRow(row) ? (row.reportedAt | relativeTime) : '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="lastActionAt">
+          <th mat-header-cell *matHeaderCellDef>Last Action</th>
+          <td mat-cell *matCellDef="let row">{{ isSelfAssessmentRow(row) ? (row.lastActionAt | relativeTime) : '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row" class="status-cell">
+            @if (isIssueRow(row)) {
+              <app-status-badge [status]="row.assetStatus" />
+            } @else if (isSelfAssessmentRow(row)) {
+              <app-status-badge [status]="row.status" />
+            } @else if (isApprovalRow(row)) {
+              <app-status-badge [status]="row.status" />
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            @if (canApproveRow(row)) {
+              <button mat-icon-button matTooltip="Approve" (click)="approve(row)">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Reject" (click)="reject(row)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+
+            @if (isApprovalRow(row) && row.status === 'PENDING' && row.initiatorId === currentUserId()) {
+              <span class="your-request-badge">Submitted</span>
+            }
+
+            @if (canRequestDisposalIssue(row)) {
+              <button
+                mat-icon-button
+                matTooltip="Request Disposal"
+                (click)="requestDisposal(row.assetId, row.assetName)"
+              >
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                matTooltip="Reject Issue"
+                (click)="rejectIssue(row)"
+              >
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+
+            @if (isSelfAssessmentRow(row) && row.status === 'PENDING_DISPOSAL') {
+              <span class="your-request-badge">Submitted</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns()"
+          [appFocusAnchor]="rowFocusId(row)"
+          [class.row-focus-glow]="rowFocusId(row) === activeGlowId()"
+        ></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalItems()"
+        [pageSize]="25"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+      />
+    }
+  }
+</div>

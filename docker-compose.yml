@@ -1,0 +1,44 @@
+services:
+  vault_api:
+    image: vladyslavmdev/vault-api:latest
+    restart: always
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${DB_NAME_VAULT:?DB_NAME_VAULT must be set}
+      - SPRING_DATASOURCE_USERNAME=${DB_USER_VAULT:?DB_USER_VAULT must be set}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD_VAULT:?DB_PASSWORD_VAULT must be set}
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set}
+      - REFRESH_COOKIE_PATH=/backend/auth/refresh
+      - CORS_ALLOWED_ORIGIN=https://vault.vladyslavm.dev
+    networks:
+      - web_network
+      - vault_internal
+    depends_on:
+      - postgres
+    mem_limit: 2048m
+
+  vault_ui:
+    image: vladyslavmdev/vault-ui:latest
+    restart: always
+    networks:
+      - web_network
+    mem_limit: 512m
+
+  postgres:
+    image: postgres:17-alpine3.23
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER_VAULT:?DB_USER_VAULT must be set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD_VAULT:?DB_PASSWORD_VAULT must be set}
+      POSTGRES_DB: ${DB_NAME_VAULT:?DB_NAME_VAULT must be set}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vault_internal
+    mem_limit: 1536m
+networks:
+  web_network:
+    external: true
+  vault_internal:
+volumes:
+  postgres_data:

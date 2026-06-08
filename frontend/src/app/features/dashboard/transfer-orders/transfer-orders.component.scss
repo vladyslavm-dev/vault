@@ -1,0 +1,108 @@
+.transfer-orders {
+  position: relative;
+}
+
+.filters-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    min-width: 180px;
+  }
+}
+
+table {
+  width: 100%;
+  min-width: 940px;
+  table-layout: auto;
+}
+
+.table-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.truncate-cell {
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  .truncate-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.incoming {
+  background: var(--status-active-bg) !important;
+  color: var(--status-active-fg) !important;
+  border: 1px solid var(--status-active-border) !important;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+  }
+}
+
+.outgoing {
+  background: var(--status-in-transfer-bg) !important;
+  color: var(--status-in-transfer-fg) !important;
+  border: 1px solid var(--status-in-transfer-border) !important;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+  }
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  min-width: fit-content;
+  width: auto;
+}
+
+.status-cell {
+  min-width: 120px;
+}
+
+.status-pending {
+  background: var(--status-pending-bg);
+  color: var(--status-pending-fg);
+  border: 1px solid var(--status-pending-border);
+}
+
+.status-approved {
+  background: var(--status-approved-bg);
+  color: var(--status-approved-fg);
+  border: 1px solid var(--status-approved-border);
+}
+
+.status-rejected {
+  background: var(--status-rejected-bg);
+  color: var(--status-rejected-fg);
+  border: 1px solid var(--status-rejected-border);
+}
+
+.notes-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--vault-text-secondary);
+  cursor: help;
+}

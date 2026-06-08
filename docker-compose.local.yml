@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine3.23
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER_VAULT}
+      POSTGRES_PASSWORD: ${DB_PASSWORD_VAULT}
+      POSTGRES_DB: ${DB_NAME_VAULT}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vault_internal
+
+networks:
+  vault_internal:
+
+volumes:
+  postgres_data:

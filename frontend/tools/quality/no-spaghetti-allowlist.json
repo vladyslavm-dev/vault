@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "focusRunSeq": [],
+    "loadSeq": [],
+    "runThreeStepFocusPipeline": [],
+    "focusPageMathFallback": [],
+    "focusDomQuerySelector": []
+  }
+}

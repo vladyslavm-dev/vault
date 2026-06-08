@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: var(--vault-preauth-gradient, linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%));
+  padding: 16px;
+}
+
+.login-card {
+  max-width: 520px;
+  padding: 30px 36px;
+  width: 100%;
+  background: var(--vault-preauth-card-bg, rgba(34, 50, 88, 0.26)) !important;
+  border: 1px solid var(--vault-preauth-card-border, rgba(255, 255, 255, 0.22)) !important;
+  border-radius: 24px !important;
+  backdrop-filter: blur(11px) saturate(110%) !important;
+  -webkit-backdrop-filter: blur(11px) saturate(110%) !important;
+  box-shadow: var(--vault-preauth-card-shadow, 0 16px 34px rgba(5, 12, 24, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1)) !important;
+
+  .login-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 24px;
+  }
+
+  mat-card-content {
+    padding-top: 0;
+  }
+
+  mat-card-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: var(--vault-preauth-brand, #d4af37);
+  }
+
+  .mat-mdc-form-field {
+    --mdc-outlined-text-field-focus-outline-color: #d4af37;
+    --mdc-outlined-text-field-focus-label-text-color: #d4af37;
+    --mdc-outlined-text-field-caret-color: #d4af37;
+    --mdc-outlined-text-field-hover-outline-color: rgba(212, 175, 55, 0.45);
+  }
+
+  .mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-suffix,
+  .mat-mdc-form-field:has(input.ng-pristine) .mat-mdc-form-field-icon-suffix {
+    color: #d4af37;
+  }
+
+  .mat-mdc-form-field:has(input.ng-dirty.ng-invalid) {
+    --mdc-outlined-text-field-focus-outline-color: #ff8a80;
+    --mdc-outlined-text-field-focus-label-text-color: #ff8a80;
+    --mdc-outlined-text-field-caret-color: #ff8a80;
+    --mdc-outlined-text-field-hover-outline-color: rgba(255, 138, 128, 0.55);
+  }
+
+  .mat-mdc-form-field:has(input.ng-dirty.ng-invalid) .mat-mdc-form-field-icon-suffix {
+    color: #ff8a80;
+  }
+
+  .mat-mdc-form-field:has(input.ng-dirty.ng-valid) {
+    --mdc-outlined-text-field-focus-outline-color: #6ddc8b;
+    --mdc-outlined-text-field-focus-label-text-color: #6ddc8b;
+    --mdc-outlined-text-field-caret-color: #6ddc8b;
+    --mdc-outlined-text-field-hover-outline-color: rgba(109, 220, 139, 0.55);
+  }
+
+  .mat-mdc-form-field:has(input.ng-dirty.ng-valid) .mat-mdc-form-field-icon-suffix {
+    color: #6ddc8b;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+form .mat-mdc-form-field + .mat-mdc-form-field {
+  margin-top: 12px;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #d4af37, #b8962e);
+  color: #223258;
+  --mdc-protected-button-label-text-color: #223258;
+  --mdc-protected-button-disabled-label-text-color: rgba(34, 50, 88, 0.45);
+  font-weight: 700;
+  height: 52px;
+  font-size: 15px;
+  border-radius: 8px;
+  margin-top: 14px;
+
+  &:not([disabled]) {
+    box-shadow: 0 0 0 1px rgba(34, 50, 88, 0.35), 0 6px 14px rgba(8, 18, 40, 0.26);
+  }
+
+  &:hover:not([disabled]) {
+    background: linear-gradient(135deg, #e5c34a, #c9a73f);
+    box-shadow: 0 0 0 1px rgba(34, 50, 88, 0.45), 0 8px 16px rgba(8, 18, 40, 0.3);
+  }
+
+  mat-spinner {
+    --mdc-circular-progress-active-indicator-color: #223258;
+  }
+}
+
+mat-card-actions {
+  justify-content: center;
+  margin-top: 8px;
+
+  a {
+    color: var(--vault-preauth-footer-link, rgba(255, 255, 255, 0.6));
+    font-size: 13px;
+
+    &:hover {
+      color: var(--vault-preauth-footer-hover, #d4af37);
+    }
+  }
+}

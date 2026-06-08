@@ -1,0 +1,73 @@
+server:
+  port: 8080
+  forward-headers-strategy: native
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/vault}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+jwt:
+  secret: ${JWT_SECRET:DevOnlySecret_AtLeast32Characters_Long!!}
+  issuer: VaultApi
+  audience: VaultApp
+  access-expiry-minutes: 15
+  refresh-expiry-days: 7
+  refresh-cookie-path: ${REFRESH_COOKIE_PATH:/auth/refresh}
+
+security:
+  password-pepper: ${SECURITY_PASSWORD_PEPPER:DevOnlyPasswordPepper_ChangeMe_AtLeast32Chars}
+
+cors:
+  allowed-origin: ${CORS_ALLOWED_ORIGIN:https://vault.vladyslavm.dev}
+
+vault:
+  four-eyes-threshold: 10000
+  demo-activity:
+    enabled: false
+  rate-limit:
+    enabled: true
+    login-requests-per-minute: 20
+    demo-requests-per-minute: 60
+
+logging:
+  level:
+    root: INFO
+    dev.vladyslavm.vault: INFO
+    org.springframework.web: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    build:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

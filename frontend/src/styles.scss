@@ -1,0 +1,420 @@
+@use '@angular/material' as mat;
+
+$vault-dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$cyan-palette,
+    tertiary: mat.$yellow-palette,
+  ),
+));
+
+$vault-light-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$cyan-palette,
+    tertiary: mat.$yellow-palette,
+  ),
+));
+
+html {
+  @include mat.all-component-themes($vault-dark-theme);
+}
+
+body.theme-light {
+  @include mat.all-component-colors($vault-light-theme);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.theme-dark {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+
+  --vault-bg: #1a1a2e;
+  --vault-surface: #16213e;
+  --vault-surface-light: #0f3460;
+  --vault-primary: #37474F;
+  --vault-accent: #FFD54F;
+  --vault-content-accent: #d4af37;
+  --vault-warn: #D32F2F;
+  --vault-text: #e0e0e0;
+  --vault-text-secondary: rgba(255, 255, 255, 0.6);
+  --vault-border: rgba(255, 213, 79, 0.08);
+  --vault-border-accent: rgba(212, 175, 55, 0.15);
+  --vault-hover: rgba(55, 71, 79, 0.3);
+  --vault-scrollbar-track: #1a1a2e;
+  --vault-scrollbar-thumb: #37474F;
+  --vault-scrollbar-hover: #FFD54F;
+
+  --vault-glass-bg: rgba(26, 26, 46, 0.75);
+  --vault-glass-border: rgba(255, 213, 79, 0.1);
+  --vault-glass-surface: rgba(22, 33, 62, 0.6);
+  --vault-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --vault-preauth-gradient: linear-gradient(145deg, #111c3b 0%, #15284e 52%, #163a62 100%);
+  --vault-preauth-card-bg: rgba(34, 50, 88, 0.26);
+  --vault-preauth-card-border: rgba(255, 255, 255, 0.22);
+  --vault-preauth-card-shadow: 0 16px 34px rgba(5, 12, 24, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --vault-preauth-brand: #d4af37;
+  --vault-preauth-body: rgba(235, 244, 255, 0.78);
+  --vault-preauth-muted: rgba(225, 237, 255, 0.72);
+  --vault-preauth-divider: rgba(212, 175, 55, 0.15);
+  --vault-preauth-link: #e0c97f;
+  --vault-preauth-link-hover: #ffd54f;
+  --vault-preauth-footer-link: rgba(225, 236, 252, 0.72);
+  --vault-preauth-footer-hover: #d4af37;
+
+  --status-neutral-fg: #b0bec5;
+  --status-neutral-bg: rgba(176, 190, 197, 0.14);
+  --status-neutral-border: rgba(176, 190, 197, 0.35);
+
+  --status-active-fg: #6ddc8b;
+  --status-active-bg: rgba(109, 220, 139, 0.16);
+  --status-active-border: rgba(109, 220, 139, 0.42);
+
+  --status-reported-fg: #6ec6ff;
+  --status-reported-bg: rgba(110, 198, 255, 0.16);
+  --status-reported-border: rgba(110, 198, 255, 0.4);
+
+  --status-pending-disposal-fg: #d3a6c5;
+  --status-pending-disposal-bg: rgba(211, 166, 197, 0.14);
+  --status-pending-disposal-border: rgba(211, 166, 197, 0.34);
+
+  --status-disposed-fg: #c9a98a;
+  --status-disposed-bg: rgba(201, 169, 138, 0.13);
+  --status-disposed-border: rgba(201, 169, 138, 0.3);
+
+  --status-in-use-fg: #4dd0e1;
+  --status-in-use-bg: rgba(77, 208, 225, 0.16);
+  --status-in-use-border: rgba(77, 208, 225, 0.4);
+
+  --status-in-transfer-fg: #82b1ff;
+  --status-in-transfer-bg: rgba(130, 177, 255, 0.16);
+  --status-in-transfer-border: rgba(130, 177, 255, 0.4);
+
+  --status-transferred-fg: #c792ea;
+  --status-transferred-bg: rgba(199, 146, 234, 0.16);
+  --status-transferred-border: rgba(199, 146, 234, 0.4);
+
+  --status-pending-fg: #ffd166;
+  --status-pending-bg: rgba(255, 209, 102, 0.16);
+  --status-pending-border: rgba(255, 209, 102, 0.4);
+
+  --status-approved-fg: #6ddc8b;
+  --status-approved-bg: rgba(109, 220, 139, 0.16);
+  --status-approved-border: rgba(109, 220, 139, 0.42);
+
+  --status-rejected-fg: #ff8a80;
+  --status-rejected-bg: rgba(255, 138, 128, 0.16);
+  --status-rejected-border: rgba(255, 138, 128, 0.4);
+
+  --status-submitted-fg: #80cbc4;
+  --status-submitted-bg: rgba(128, 203, 196, 0.16);
+  --status-submitted-border: rgba(128, 203, 196, 0.4);
+
+  --chain-icon-valid: #6ddc8b;
+  --chain-icon-broken: #ff8a80;
+  --chain-icon-pending: #9db3c7;
+  --chain-line-valid: rgba(109, 220, 139, 0.42);
+  --chain-line-broken: rgba(255, 138, 128, 0.5);
+  --chain-line-pending: rgba(157, 179, 199, 0.55);
+}
+
+body.theme-light {
+  background-color: #f5f1eb;
+  color: #2d2d2d;
+
+  --vault-bg: #faf6f0;
+  --vault-surface: #fefaf4;
+  --vault-surface-light: #f5f1eb;
+  --vault-primary: #4a5568;
+  --vault-accent: #8b6914;
+  --vault-content-accent: #6f5211;
+  --vault-warn: #c62828;
+  --vault-text: #2d2d2d;
+  --vault-text-secondary: rgba(0, 0, 0, 0.55);
+  --vault-border: rgba(139, 105, 20, 0.10);
+  --vault-border-accent: rgba(139, 105, 20, 0.14);
+  --vault-hover: rgba(139, 105, 20, 0.05);
+  --vault-scrollbar-track: #f5f1eb;
+  --vault-scrollbar-thumb: #c9b99a;
+  --vault-scrollbar-hover: #a89070;
+
+  --vault-glass-bg: rgba(250, 246, 240, 0.75);
+  --vault-glass-border: rgba(139, 105, 20, 0.10);
+  --vault-glass-surface: rgba(254, 250, 244, 0.55);
+  --vault-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  --vault-preauth-gradient: linear-gradient(145deg, #f4f7fc 0%, #eaf1fb 52%, #dfe9f8 100%);
+  --vault-preauth-card-bg: rgba(255, 255, 255, 0.74);
+  --vault-preauth-card-border: rgba(21, 101, 192, 0.18);
+  --vault-preauth-card-shadow: 0 12px 24px rgba(13, 71, 161, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  --vault-preauth-brand: #8b6914;
+  --vault-preauth-body: rgba(33, 47, 70, 0.84);
+  --vault-preauth-muted: rgba(44, 60, 84, 0.7);
+  --vault-preauth-divider: rgba(139, 105, 20, 0.2);
+  --vault-preauth-link: #8b6914;
+  --vault-preauth-link-hover: #6f5211;
+  --vault-preauth-footer-link: rgba(52, 68, 93, 0.76);
+  --vault-preauth-footer-hover: #8b6914;
+
+  --status-neutral-fg: #546e7a;
+  --status-neutral-bg: rgba(84, 110, 122, 0.12);
+  --status-neutral-border: rgba(84, 110, 122, 0.28);
+
+  --status-active-fg: #1b5e20;
+  --status-active-bg: rgba(46, 125, 50, 0.13);
+  --status-active-border: rgba(46, 125, 50, 0.3);
+
+  --status-reported-fg: #0d47a1;
+  --status-reported-bg: rgba(30, 136, 229, 0.12);
+  --status-reported-border: rgba(30, 136, 229, 0.28);
+
+  --status-pending-disposal-fg: #6c3b5f;
+  --status-pending-disposal-bg: rgba(108, 59, 95, 0.1);
+  --status-pending-disposal-border: rgba(108, 59, 95, 0.24);
+
+  --status-disposed-fg: #734c2f;
+  --status-disposed-bg: rgba(115, 76, 47, 0.1);
+  --status-disposed-border: rgba(115, 76, 47, 0.24);
+
+  --status-in-use-fg: #006064;
+  --status-in-use-bg: rgba(0, 131, 143, 0.12);
+  --status-in-use-border: rgba(0, 131, 143, 0.28);
+
+  --status-in-transfer-fg: #1565c0;
+  --status-in-transfer-bg: rgba(21, 101, 192, 0.12);
+  --status-in-transfer-border: rgba(21, 101, 192, 0.28);
+
+  --status-transferred-fg: #4a148c;
+  --status-transferred-bg: rgba(74, 20, 140, 0.1);
+  --status-transferred-border: rgba(74, 20, 140, 0.25);
+
+  --status-pending-fg: #ef6c00;
+  --status-pending-bg: rgba(239, 108, 0, 0.13);
+  --status-pending-border: rgba(239, 108, 0, 0.3);
+
+  --status-approved-fg: #2e7d32;
+  --status-approved-bg: rgba(46, 125, 50, 0.13);
+  --status-approved-border: rgba(46, 125, 50, 0.3);
+
+  --status-rejected-fg: #c62828;
+  --status-rejected-bg: rgba(198, 40, 40, 0.13);
+  --status-rejected-border: rgba(198, 40, 40, 0.3);
+
+  --status-submitted-fg: #00695c;
+  --status-submitted-bg: rgba(0, 121, 107, 0.12);
+  --status-submitted-border: rgba(0, 121, 107, 0.28);
+
+  --chain-icon-valid: #2e7d32;
+  --chain-icon-broken: #c62828;
+  --chain-icon-pending: #5b6b79;
+  --chain-line-valid: rgba(46, 125, 50, 0.42);
+  --chain-line-broken: rgba(198, 40, 40, 0.45);
+  --chain-line-pending: rgba(91, 107, 121, 0.45);
+}
+
+mat-card,
+.mat-mdc-card {
+  background: var(--vault-glass-surface) !important;
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid var(--vault-glass-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--vault-glass-shadow) !important;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--vault-glass-shadow), 0 0 0 1px var(--vault-glass-border) !important;
+  }
+}
+
+// Landing-only button contract must live in global styles so first paint
+// matches the final design before the lazy route stylesheet loads.
+body.theme-dark app-landing .fresh-session-btn.mat-mdc-outlined-button {
+  --mdc-outlined-button-label-text-color: rgba(159, 199, 255, 0.85);
+  --mdc-outlined-button-outline-color: rgba(159, 199, 255, 0.25);
+}
+
+body.theme-light app-landing .fresh-session-btn.mat-mdc-outlined-button {
+  --mdc-outlined-button-label-text-color: rgba(21, 101, 192, 0.9);
+  --mdc-outlined-button-outline-color: rgba(21, 101, 192, 0.4);
+}
+
+app-landing .fresh-session-btn.mat-mdc-outlined-button {
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+app-landing .fresh-session-btn.mat-mdc-outlined-button:hover {
+  --mdc-outlined-button-label-text-color: var(--vault-preauth-brand);
+  --mdc-outlined-button-outline-color: var(--vault-preauth-divider);
+}
+
+mat-table,
+.mat-mdc-table {
+  background: var(--vault-glass-surface) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--vault-glass-shadow);
+
+  .mat-mdc-header-row {
+    background: var(--vault-glass-bg);
+  }
+
+  .mat-mdc-row {
+    transition: background-color 0.15s ease;
+  }
+
+  &:not(.notification-focus-active) .mat-mdc-row:not(.row-focus-glow):hover {
+    background-color: var(--vault-hover);
+  }
+
+  &.notification-focus-active .mat-mdc-row:not(.row-focus-glow):hover {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.mat-mdc-table .mat-mdc-row.row-focus-glow > .mat-mdc-cell,
+.mat-mdc-table .mat-mdc-row.row-focus-glow:hover > .mat-mdc-cell {
+  background: rgba(212, 175, 55, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.58), 0 0 24px rgba(212, 175, 55, 0.24);
+  animation: vaultRowFocusGlow 3s ease-out;
+}
+
+@keyframes vaultRowFocusGlow {
+  0% {
+    background: rgba(212, 175, 55, 0.42);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.75), 0 0 34px rgba(212, 175, 55, 0.34);
+  }
+  60% {
+    background: rgba(212, 175, 55, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.5), 0 0 24px rgba(212, 175, 55, 0.22);
+  }
+  100% {
+    background: rgba(212, 175, 55, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.32), 0 0 16px rgba(212, 175, 55, 0.12);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--vault-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vault-scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vault-scrollbar-hover);
+}
+
+body.theme-light {
+  .mat-drawer {
+    background: #f5f1eb !important;
+    border-right-color: rgba(139, 105, 20, 0.12) !important;
+  }
+
+  .mat-toolbar,
+  mat-toolbar {
+    background: #f5f1eb !important;
+    border-bottom-color: rgba(139, 105, 20, 0.12) !important;
+  }
+
+  .badge-name {
+    color: #4a5568 !important;
+    background: rgba(139, 105, 20, 0.06) !important;
+  }
+
+  .session-badge {
+    border-color: rgba(139, 105, 20, 0.1) !important;
+  }
+
+  .active-link {
+    background: rgba(139, 105, 20, 0.06) !important;
+    border-left-color: #8b6914 !important;
+  }
+
+  .mat-mdc-cell a,
+  .mat-mdc-cell .text-accent {
+    color: var(--vault-content-accent) !important;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  color: var(--vault-text-secondary);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.3;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.mat-mdc-form-field {
+  .mdc-text-field--outlined {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+.mat-mdc-paginator {
+  background: transparent !important;
+}
+
+.mat-mdc-dialog-surface {
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  background: var(--vault-glass-surface) !important;
+  border: 1px solid var(--vault-glass-border) !important;
+}
+
+.notification-menu .mat-mdc-menu-panel,
+.mat-mdc-menu-panel.notification-menu {
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  background: var(--vault-glass-surface) !important;
+  border: 1px solid var(--vault-glass-border) !important;
+}
+
+.mat-mdc-select-panel {
+  backdrop-filter: blur(16px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3) !important;
+  background: var(--vault-glass-surface) !important;
+  border: 1px solid var(--vault-glass-border) !important;
+}
+
+.text-accent {
+  color: var(--vault-content-accent);
+}

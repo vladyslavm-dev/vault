@@ -1,0 +1,7 @@
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:8080',
+  wsUrl: 'ws://localhost:8080/ws',
+  impressumUrl: 'https://vladyslavm.dev/de/impressum/',
+  contactUrl: 'https://vladyslavm.dev/contact',
+};

@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.dashboard-container {
+  height: 100%;
+}
+
+.dashboard-sidenav {
+  width: 260px;
+  background: var(--vault-glass-bg);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-right: 1px solid var(--vault-glass-border);
+
+  .sidenav-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--vault-glass-border);
+  }
+
+  .vault-icon {
+    color: var(--vault-accent);
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-name {
+    color: var(--vault-accent);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .active-link {
+    background: rgba(212, 175, 55, 0.1);
+    border-left: 3px solid var(--vault-accent);
+  }
+
+  mat-icon {
+    color: var(--vault-text-secondary);
+  }
+
+  .active-link mat-icon {
+    color: var(--vault-accent);
+  }
+}
+
+.dashboard-toolbar {
+  background: var(--vault-glass-bg);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--vault-glass-border);
+  color: var(--vault-text);
+
+  ::ng-deep app-notification-bell button mat-icon {
+    transition: color 0.2s ease;
+  }
+  ::ng-deep app-notification-bell button:hover mat-icon {
+    color: #ffd54f;
+  }
+
+  .toolbar-theme-sun mat-icon {
+    color: #ffd600;
+    transition: color 0.2s ease;
+  }
+  .toolbar-theme-sun:hover mat-icon {
+    color: #ffea00;
+  }
+
+  .toolbar-theme-moon mat-icon {
+    color: #5c6bc0;
+    transition: color 0.2s ease;
+  }
+  .toolbar-theme-moon:hover mat-icon {
+    color: #7986cb;
+  }
+
+  .toolbar-logout-btn mat-icon {
+    transition: color 0.2s ease;
+  }
+  .toolbar-logout-btn:hover mat-icon {
+    color: #ef5350;
+  }
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.dashboard-content {
+  padding: 24px;
+  background: var(--vault-surface-light);
+  min-height: calc(100vh - 64px);
+  overflow-y: auto;
+}

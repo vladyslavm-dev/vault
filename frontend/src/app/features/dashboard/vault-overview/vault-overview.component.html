@@ -1,0 +1,188 @@
+<div class="vault-overview">
+  <div class="filters-row">
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select
+        [value]="selectedStatus()"
+        (selectionChange)="onStatusFilter($event.value)"
+      >
+        @for (s of statusOptions; track s) {
+          <mat-option [value]="s">{{ formatStatusOption(s) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <mat-select
+        [value]="selectedCategory()"
+        (selectionChange)="onCategoryFilter($event.value)"
+      >
+        <mat-option value="ALL">ALL</mat-option>
+        @for (c of categoryOptions(); track c) {
+          <mat-option [value]="c">{{ c }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (canRegister()) {
+      <button mat-raised-button color="primary" (click)="openRegisterDialog()">
+        <mat-icon>add</mat-icon>
+        Register Asset
+      </button>
+    }
+    <button mat-stroked-button (click)="openExportDialog()" [disabled]="dataSource.data.length === 0">
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-table-skeleton [columnWidths]="[22, 12, 12, 12, 16, 16, 10]" [rowCount]="8" />
+  }
+
+  <div [hidden]="loading()" class="table-scroll-container">
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      [class.notification-focus-active]="!!activeGlowId()"
+      matSort
+      matSortDisableClear
+      (matSortChange)="onSortChange($event)"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let row" class="truncate-cell">
+          <a
+            #nameText
+            [routerLink]="['/asset', row.id]"
+            [matTooltip]="row.name"
+            [matTooltipDisabled]="!isTruncated(nameText)"
+          >
+            {{ row.name }}
+          </a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+        <td mat-cell *matCellDef="let row">{{ row.category }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estimatedValue">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="estimatedValue">Estimated Value</th>
+        <td mat-cell *matCellDef="let row">{{ row.estimatedValue | vaultCurrency }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let row" class="status-cell">
+          <app-status-badge [status]="row.status" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="displayLocation">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="homeLocation">Location</th>
+        <td mat-cell *matCellDef="let row" class="truncate-cell">
+          <span
+            #locationText
+            class="truncate-text"
+            [matTooltip]="row.displayLocation"
+            [matTooltipDisabled]="!isTruncated(locationText)"
+          >
+            {{ row.displayLocation }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="updatedAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Last Updated</th>
+        <td mat-cell *matCellDef="let row">{{ row.updatedAt | relativeTime }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let row">
+          @if (canTransfer() && row.status === 'ACTIVE' && row.custodianId === currentUserId()) {
+            <button mat-icon-button matTooltip="Transfer" (click)="onTransfer(row)">
+              <mat-icon>swap_horiz</mat-icon>
+            </button>
+          }
+          @if (canReport() && row.status === 'ACTIVE' && row.custodianId === currentUserId()) {
+            <button mat-icon-button matTooltip="Report Issue" (click)="onReportIssue(row)">
+              <mat-icon>report_problem</mat-icon>
+            </button>
+          }
+          @if (canAssignUnassigned(row)) {
+            <button
+              mat-icon-button
+              matTooltip="Assign to Custodian"
+              [matMenuTriggerFor]="assignmentMenu"
+              [matMenuTriggerData]="{ asset: row, mode: 'assign' }"
+            >
+              <mat-icon>person_add_alt_1</mat-icon>
+            </button>
+          }
+          @if (canRequestDirectDisposal(row)) {
+            <button mat-icon-button matTooltip="Request Disposal" (click)="onRequestDisposal(row)">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
+          }
+          @if (canRecoverInactiveCustodian(row)) {
+            <button
+              mat-icon-button
+              matTooltip="Manage Assignment"
+              [matMenuTriggerFor]="assignmentMenu"
+              [matMenuTriggerData]="{ asset: row, mode: 'recover' }"
+            >
+              <mat-icon>manage_accounts</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns()"
+        [appFocusAnchor]="row.id"
+        [class.row-focus-glow]="row.id === activeGlowId()"
+      ></tr>
+    </table>
+
+    @if (dataSource.data.length === 0 && !loading()) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <p>No assets found</p>
+      </div>
+    }
+
+    <mat-paginator
+      [length]="totalItems()"
+      [pageSize]="25"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+    />
+  </div>
+
+  <mat-menu #assignmentMenu="matMenu" xPosition="before" yPosition="below" class="ownership-menu">
+    <ng-template matMenuContent let-asset="asset" let-mode="mode">
+      @for (custodian of activeCustodians(); track custodian.id) {
+        <button mat-menu-item (click)="assignToCustodian(asset, custodian)">
+          <mat-icon>person</mat-icon>
+          <span>{{ custodian.displayName }}</span>
+        </button>
+      }
+
+      @if (mode === 'recover') {
+        @if (activeCustodians().length > 0) {
+          <mat-divider />
+        }
+        <button mat-menu-item (click)="unassignToVault(asset)">
+          <mat-icon>inventory_2</mat-icon>
+          <span>Unassign to Vault</span>
+        </button>
+      }
+    </ng-template>
+  </mat-menu>
+</div>
